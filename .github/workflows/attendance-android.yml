@@ -36,14 +36,14 @@ jobs:
       - name: Verify APK signature and package
         run: |
           mkdir -p release
-          cp android/app/build/outputs/apk/debug/app-debug.apk release/Attendance-v1.0.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs release/Attendance-v1.0.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging release/Attendance-v1.0.apk > release/package-info.txt
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Attendance-v1.1.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs release/Attendance-v1.1.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging release/Attendance-v1.1.apk > release/package-info.txt
           grep "package: name='com.attendance.tirth'" release/package-info.txt
-          cd release && sha256sum Attendance-v1.0.apk > SHA256SUMS.txt
+          cd release && sha256sum Attendance-v1.1.apk > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: Attendance-Android-v1.0
+          name: Attendance-Android-v1.1
           path: release/
           if-no-files-found: error
           retention-days: 30
