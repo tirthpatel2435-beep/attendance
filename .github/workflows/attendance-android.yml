@@ -1,0 +1,45 @@
+name: Build Attendance Android APK
+on:
+  push:
+    branches: [android-app]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Bundle identical website for offline launch
+        run: |
+          mkdir -p android/app/src/main/assets/site
+          cp index.html manifest.webmanifest sw.js icon.svg android/app/src/main/assets/site/
+      - name: Build Android APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug lintDebug
+      - name: Verify APK signature and package
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Attendance-v1.0.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs release/Attendance-v1.0.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging release/Attendance-v1.0.apk > release/package-info.txt
+          grep "package: name='com.attendance.tirth'" release/package-info.txt
+          cd release && sha256sum Attendance-v1.0.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Attendance-Android-v1.0
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
