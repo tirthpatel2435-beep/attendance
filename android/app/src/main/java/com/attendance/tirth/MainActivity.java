@@ -18,6 +18,7 @@ import android.widget.FrameLayout;
 import android.widget.ProgressBar;
 import android.widget.Toast;
 import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import org.json.JSONObject;
@@ -75,7 +76,7 @@ public final class MainActivity extends Activity {
                 if(r.isForMainFrame()&&trusted(r.getUrl())&&!fallbackLoaded&&e.getErrorCode()!=ERROR_FAILED_SSL_HANDSHAKE){
                     fallbackLoaded=true;
                     try(InputStream in=getAssets().open("site/index.html")){
-                        String html=new String(in.readAllBytes(),StandardCharsets.UTF_8);
+                        ByteArrayOutputStream buffer=new ByteArrayOutputStream(); byte[] chunk=new byte[8192]; int n; while((n=in.read(chunk))!=-1)buffer.write(chunk,0,n); String html=new String(buffer.toByteArray(),StandardCharsets.UTF_8);
                         w.loadDataWithBaseURL(ROOT,html,"text/html","UTF-8",ROOT);
                         toast("Offline copy opened. Cloud sync resumes when connected.");
                     }catch(Exception x){toast("Could not load Attendance. Check your connection.");}
